@@ -1,0 +1,1091 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Indian E-commerce Price Tracker</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+      color: #263b32;
+      background: #f4f7f4;
+      --ink: #263b32;
+      --muted: #718078;
+      --surface: #ffffff;
+      --border: #e2eae4;
+      --primary: #39745b;
+      --primary-hover: #2f624c;
+      --soft-green: #eaf3ed;
+      --danger: #a74949;
+    }
+    * { box-sizing: border-box; }
+    body { min-height: 100vh; margin: 0; background: linear-gradient(180deg, #f8faf8 0, #f1f5f1 100%); }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px max(5%, calc((100% - 1100px) / 2)); background: #fff; border-bottom: 1px solid var(--border); }
+    header h1 { margin: 0; color: var(--ink); font-size: clamp(20px, 3vw, 25px); font-weight: 650; letter-spacing: -.035em; }
+    main { max-width: 1100px; margin: 30px auto; padding: 0 20px; }
+    h2 { margin: 0 0 14px; font-size: 20px; font-weight: 620; letter-spacing: -.02em; }
+    p { line-height: 1.55; }
+    .card { margin-bottom: 18px; padding: 22px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 4px 16px rgb(34 62 45 / 5%); }
+    form { display: grid; grid-template-columns: minmax(0, 1fr) 180px 148px; gap: 11px; }
+    input, select, button { min-width: 0; border: 1px solid #d4dfd7; border-radius: 9px; font: inherit; }
+    input, select { width: 100%; padding: 11px 12px; color: var(--ink); background: #fff; }
+    input::placeholder { color: #99a59e; }
+    input:focus, select:focus { outline: 3px solid rgb(57 116 91 / 15%); border-color: var(--primary); }
+    button { padding: 10px 15px; color: #fff; background: var(--primary); border-color: var(--primary); cursor: pointer; font-weight: 600; transition: background .16s ease, transform .16s ease; }
+    button:hover:not(:disabled) { background: var(--primary-hover); border-color: var(--primary-hover); transform: translateY(-1px); }
+    button:disabled { opacity: .62; cursor: wait; }
+    button.secondary { color: #3d5b4b; background: #edf4ef; border-color: #dce8df; }
+    button.secondary:hover:not(:disabled) { color: #294d3a; background: #e2eee5; border-color: #cbdccf; }
+    button.danger { background: var(--danger); border-color: var(--danger); }
+    a { color: #337053; }
+    .product-summary-card { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 0; border-top: 1px solid #edf1ed; }
+    .product-summary-button { display: flex; align-items: center; gap: 16px; flex: 1; min-width: 0; padding: 0; color: inherit; background: transparent; border: 0; text-align: left; }
+    .product-summary-button:hover:not(:disabled) { background: transparent; transform: none; }
+    .product-image-frame { display: grid; place-items: center; width: 92px; height: 92px; flex: 0 0 92px; overflow: hidden; color: #7d8b82; background: #f1f5f1; border: 1px solid #e9efea; border-radius: 12px; }
+    .product-image-frame img { width: 100%; height: 100%; object-fit: contain; }
+    .product-summary-copy { min-width: 0; }
+    .product-summary-name { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; font-weight: 550; }
+    .product-detail-header { display: flex; align-items: center; gap: 18px; margin: 18px 0; }
+    .product-detail-header .product-image-frame { width: 132px; height: 132px; flex-basis: 132px; }
+    .product-detail-copy { min-width: 0; flex: 1; }
+    .product-detail-copy h2 { overflow-wrap: anywhere; }
+    .listing { display: grid; grid-template-columns: minmax(0, 1fr) 170px 130px; align-items: center; gap: 12px; margin: 10px 0; padding: 12px; background: #fcfdfc; border: 1px solid var(--border); border-radius: 11px; }
+    .listing-title { overflow-wrap: anywhere; }
+    .listing-title a { display: inline-block; max-width: 34ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+    .listing-actions { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 10px; border-top: 1px solid #edf1ed; }
+    .listing-actions-single { justify-content: flex-end; }
+    .listing-action-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    .listing-action-group:empty { display: none; }
+    .listing-actions button { padding: 8px 11px; font-size: 13px; }
+    .history-toggle { margin-top: 7px; padding: 6px 9px; font-size: 12px; font-weight: 550; }
+    .listing-history { grid-column: 1 / -1; padding: 10px 12px; background: #f5f9f5; border-radius: 9px; }
+    .previous-price-list { display: grid; gap: 6px; margin: 0; padding-left: 22px; }
+    .badge { display: inline-block; padding: 5px 9px; color: #397151; background: #e9f4ec; border-radius: 999px; text-align: center; font-size: 13px; }
+    .badge.pending { color: #806327; background: #f7f0dc; }
+    .searches { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .searches a { padding: 7px 10px; color: #416a53; border: 1px solid #dce7de; border-radius: 8px; text-decoration: none; }
+    .searches a:hover { background: #f1f6f2; }
+    .small { color: var(--muted); font-size: 13px; }
+    .history { margin: 8px 0 16px; }
+    .history svg { display: block; width: min(100%, 720px); height: auto; aspect-ratio: 720 / 320; background: #f6f9f6; border-radius: 9px; }
+    .product-chart { margin-top: 20px; }
+    .product-chart summary { cursor: pointer; color: #365f49; font-weight: 600; }
+    .candidate-form { grid-template-columns: minmax(0, 1fr) auto; margin: 12px 0; }
+    .alert-row { padding: 12px 0; border-top: 1px solid #edf1ed; }
+    .auth-form { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: start; }
+    .auth-password-field { min-width: 0; }
+    .auth-password-field .small { margin: 6px 0 0; }
+    .preference-form { grid-template-columns: minmax(150px, .7fr) minmax(220px, 1fr) auto; align-items: end; }
+    .preference-form input, .preference-form select { min-height: 40px; padding: 8px 11px; font-size: 14px; }
+    .preference-form button { align-self: end; }
+    .notification-channel-field, .notification-destination { display: grid; min-width: 0; gap: 4px; }
+    .preference-help { grid-column: 1 / -1; margin: 0; }
+    .browser-capture-form { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+    .browser-capture-product { display: grid; min-width: 0; gap: 4px; }
+    .chart-legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+    .legend-color { display: inline-block; width: 12px; height: 12px; border-radius: 50%; }
+    #dashboard[hidden], #auth-card[hidden], #logout[hidden], #auth-password-help[hidden] { display: none; }
+    #message { min-height: 20px; color: #52665a; }
+    #auth-message, #account-message { min-height: 20px; color: #a34848; }
+    @media (max-width: 760px) {
+      form, .auth-form, .preference-form { grid-template-columns: minmax(0, 1fr); }
+      .listing { grid-template-columns: 1fr; }
+      .listing-actions { align-items: stretch; flex-direction: column; }
+      .listing-actions-single { align-items: flex-end; }
+      .product-summary-card { align-items: flex-start; }
+      .product-image-frame { width: 72px; height: 72px; flex-basis: 72px; }
+      .product-detail-header { align-items: flex-start; flex-wrap: wrap; }
+      .candidate-form { grid-template-columns: minmax(0, 1fr); }
+      .browser-capture-form { grid-template-columns: minmax(0, 1fr); }
+      .card { padding: 18px; }
+      header { padding: 16px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Indian E-commerce Price Tracker</h1>
+    <button id="logout" type="button" class="secondary" hidden>Log out</button>
+  </header>
+  <main>
+    <section id="auth-card" class="card">
+      <h2 id="auth-heading">Log in</h2>
+      <form id="auth-form" class="auth-form">
+        <input id="auth-email" type="email" placeholder="Email address" autocomplete="email" required />
+        <div class="auth-password-field">
+          <input id="auth-password" type="password" placeholder="Password" autocomplete="current-password" minlength="8" maxlength="128" required />
+          <p id="auth-password-help" class="small" hidden>Use 8+ characters with uppercase and lowercase letters, a number, and a symbol.</p>
+        </div>
+        <button id="auth-submit" type="submit">Log in</button>
+      </form>
+      <button id="auth-toggle" type="button" class="secondary">Create an account</button>
+      <p id="auth-message" role="status"></p>
+    </section>
+    <div id="dashboard" hidden>
+      <section class="card">
+        <h2>Account and notifications</h2>
+        <p>Signed in as <strong id="account-email"></strong></p>
+        <form id="preference-form" class="preference-form">
+          <div class="notification-channel-field">
+            <label for="notification-channel">Notification channel</label>
+            <select id="notification-channel">
+              <option value="email">Email</option>
+              <option value="telegram">Telegram</option>
+              <option value="whatsapp">WhatsApp</option>
+            </select>
+          </div>
+          <div class="notification-destination">
+            <label id="notification-contact-label" for="notification-contact">Email address (required)</label>
+            <input id="notification-contact" type="email" autocomplete="email" placeholder="Email address for price alerts" required />
+          </div>
+          <button type="submit">Save notification choice</button>
+          <p id="notification-contact-help" class="small preference-help">Price alerts will be sent to this email address.</p>
+        </form>
+        <p id="notification-status" class="small"></p>
+        <p id="account-message" role="status"></p>
+      </section>
+      <section class="card">
+        <h2>Track a product</h2>
+        <form id="track-form">
+          <input id="url" type="url" placeholder="Paste a supported store or official brand URL" required />
+          <input id="target" type="number" min="0" step="0.01" placeholder="Alert me below this target (optional)" />
+          <button type="submit">Track product</button>
+        </form>
+        <p id="message" role="status"></p>
+        <p id="price-provider-status" class="small"></p>
+      </section>
+      <section id="browser-capture-card" class="card" hidden>
+        <h2>Captured product page</h2>
+        <p id="browser-capture-summary" class="small"></p>
+        <form id="browser-capture-form" class="browser-capture-form">
+          <div class="browser-capture-product">
+            <label for="browser-capture-product">Compare with tracked product</label>
+            <select id="browser-capture-product" required></select>
+          </div>
+          <button type="submit">Add to compare list</button>
+        </form>
+        <p class="small">This uses the visible page you opened and captured. Future automatic checks still depend on the retailer allowing server access.</p>
+        <p id="browser-capture-message" role="status"></p>
+        <button id="browser-capture-dismiss" type="button" class="secondary">Dismiss</button>
+      </section>
+      <section class="card">
+        <h2>Price-drop alerts</h2>
+        <div id="alerts"></div>
+      </section>
+      <section id="tracking-list-card" class="card">
+        <h2>Your tracked products</h2>
+        <p class="small">Products are checked every 12 hours. Open a product to compare its marketplace prices and optionally view the trend graph.</p>
+        <div id="trackers"><p>Loading tracked products…</p></div>
+      </section>
+      <section id="product-detail" class="card" hidden>
+        <button id="product-back" type="button" class="secondary">Back to products</button>
+        <div class="product-detail-header">
+          <div id="product-detail-image"></div>
+          <div class="product-detail-copy">
+            <h2 id="product-detail-title"></h2>
+            <p id="product-detail-summary" class="small"></p>
+          </div>
+          <button id="delete-product" type="button" class="danger">Delete product</button>
+        </div>
+        <div id="product-detail-content"></div>
+      </section>
+    </div>
+  </main>
+  <script>
+    let pendingBrowserCapture = null;
+    const browserCapturePrefix = "#browser-capture=";
+    if (window.location.hash.startsWith(browserCapturePrefix)) {
+      const captureData = window.location.hash.slice(browserCapturePrefix.length);
+      window.history.replaceState({}, "", window.location.pathname + window.location.search);
+      try {
+        if (captureData.length > 12000) throw new Error("Captured product details are too large.");
+        pendingBrowserCapture = JSON.parse(decodeURIComponent(captureData));
+      } catch (error) {
+        pendingBrowserCapture = {error: error.message || "Could not read the captured product details."};
+      }
+    }
+
+    const currencyFormat = (value, currency = "INR") => value == null
+      ? "Price unavailable"
+      : new Intl.NumberFormat("en-IN", {style: "currency", currency}).format(Number(value));
+
+    function element(tag, text, className) {
+      const node = document.createElement(tag);
+      if (text !== undefined) node.textContent = text;
+      if (className) node.className = className;
+      return node;
+    }
+
+    function compactProductUrl(rawUrl) {
+      try {
+        const url = new URL(rawUrl);
+        const host = url.hostname.replace(/^www\./, "");
+        const amazonId = url.pathname.match(/\/(?:dp|product)\/([^/]+)/i);
+        const lastPathPart = url.pathname.split("/").filter(Boolean).pop();
+        const identifier = amazonId ? amazonId[1] : lastPathPart;
+        const label = identifier ? `${host}/…/${identifier}` : `${host}/…`;
+        return label.length > 44 ? `${label.slice(0, 41)}…` : label;
+      } catch {
+        return "Open product page";
+      }
+    }
+
+    function productImageFrame(imageUrl, name) {
+      const frame = element("div", undefined, "product-image-frame");
+      if (!imageUrl) {
+        frame.appendChild(element("span", "No image", "small"));
+        return frame;
+      }
+      const image = document.createElement("img");
+      image.src = imageUrl;
+      image.alt = `${name} product image`;
+      image.loading = "lazy";
+      image.referrerPolicy = "no-referrer";
+      image.addEventListener("error", () => {
+        frame.replaceChildren(element("span", "Image unavailable", "small"));
+      }, {once: true});
+      frame.appendChild(image);
+      return frame;
+    }
+
+    function lowestListing(row) {
+      return row.listings
+        .filter(listing =>
+          listing.match_status === "accepted"
+          && listing.availability === "available"
+          && listing.currency === "INR"
+          && listing.current_price != null)
+        .sort((left, right) => Number(left.current_price) - Number(right.current_price))[0] || null;
+    }
+
+    async function request(url, options) {
+      const response = await fetch(url, {...options, credentials: "same-origin"});
+      let result = {};
+      try {
+        result = await response.json();
+      } catch {
+        result = {};
+      }
+      if (!response.ok) {
+        const error = new Error(result.detail || "Request failed.");
+        error.status = response.status;
+        throw error;
+      }
+      return result;
+    }
+
+    function drawComparison(container, listings, historyByListing) {
+      const palette = {
+        "Flipkart": "#2563eb",
+        "Amazon India": "#f59e0b",
+        "Myntra": "#db2777",
+        "Meesho": "#7c3aed",
+        "Croma": "#059669",
+        "Apple India": "#111827",
+        "Samsung India": "#1428a0",
+        "OnePlus India": "#eb0029",
+        "Xiaomi India": "#ff6900",
+        "Dell India": "#0076ce",
+        "HP India": "#0096d6",
+        "Lenovo India": "#e2231a",
+        "Sony India": "#000000",
+        "ASUS India": "#00539b",
+        "realme India": "#f5a623",
+        "Motorola India": "#5c2d91",
+      };
+      const series = listings.map(listing => ({
+        listing,
+        points: (historyByListing[listing.id] || [])
+          .filter(point => point.price !== null)
+          .map(point => ({time: new Date(point.checked_at).getTime(), price: Number(point.price)}))
+          .filter(point => Number.isFinite(point.time) && Number.isFinite(point.price))
+          .sort((left, right) => left.time - right.time),
+      })).filter(item => item.points.length);
+      if (!series.length) {
+        container.appendChild(element("p", "No price observations are available to compare yet.", "small"));
+        return;
+      }
+      const values = series.flatMap(item => item.points.map(point => point.price));
+      const times = series.flatMap(item => item.points.map(point => point.time));
+      const lowest = Math.min(...values);
+      const highest = Math.max(...values);
+      const pricePadding = (highest - lowest) * 0.08 || Math.max(Math.abs(lowest) * 0.05, 1);
+      const minPrice = Math.max(0, lowest - pricePadding);
+      const maxPrice = highest + pricePadding;
+      const priceSpan = maxPrice - minPrice || 1;
+      const firstTime = Math.min(...times);
+      const lastTime = Math.max(...times);
+      const sameTimestamp = firstTime === lastTime;
+      const minTime = sameTimestamp ? firstTime - 12 * 60 * 60 * 1000 : firstTime;
+      const maxTime = sameTimestamp ? lastTime + 12 * 60 * 60 * 1000 : lastTime;
+      const timeSpan = maxTime - minTime || 1;
+      const width = 720;
+      const height = 320;
+      const plot = {left: 86, right: 24, top: 24, bottom: 258};
+      const plotWidth = width - plot.left - plot.right;
+      const plotHeight = plot.bottom - plot.top;
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+      svg.setAttribute("role", "img");
+      svg.setAttribute("aria-label", "Price history line chart. Dates are on the horizontal axis and price in rupees is on the vertical axis.");
+      const addSvgElement = (tag, attributes) => {
+        const node = document.createElementNS(svg.namespaceURI, tag);
+        Object.entries(attributes).forEach(([name, value]) => node.setAttribute(name, String(value)));
+        svg.appendChild(node);
+        return node;
+      };
+      const addSvgText = (x, y, text, attributes = {}) => {
+        const node = addSvgElement("text", {
+          x,
+          y,
+          fill: "#52665a",
+          "font-size": 12,
+          ...attributes,
+        });
+        node.textContent = text;
+        return node;
+      };
+
+      for (let index = 0; index < 5; index += 1) {
+        const fraction = index / 4;
+        const y = plot.bottom - fraction * plotHeight;
+        const price = minPrice + fraction * priceSpan;
+        addSvgElement("line", {
+          x1: plot.left,
+          y1: y,
+          x2: width - plot.right,
+          y2: y,
+          stroke: "#dce7df",
+          "stroke-width": 1,
+        });
+        addSvgText(
+          plot.left - 10,
+          y + 4,
+          `₹${Math.round(price).toLocaleString("en-IN")}`,
+          {"text-anchor": "end"},
+        );
+      }
+
+      const dateLabels = new Set(times.map(time => new Date(time).toLocaleDateString("en-IN")));
+      const xTickCount = Math.min(5, Math.max(1, dateLabels.size));
+      for (let index = 0; index < xTickCount; index += 1) {
+        const fraction = xTickCount === 1 ? 0.5 : index / (xTickCount - 1);
+        const time = minTime + fraction * timeSpan;
+        const x = plot.left + fraction * plotWidth;
+        addSvgElement("line", {
+          x1: x,
+          y1: plot.bottom,
+          x2: x,
+          y2: plot.bottom + 5,
+          stroke: "#718278",
+          "stroke-width": 1,
+        });
+        addSvgText(
+          x,
+          plot.bottom + 21,
+          new Date(time).toLocaleDateString("en-IN", {day: "2-digit", month: "short"}),
+          {"text-anchor": "middle"},
+        );
+      }
+      addSvgElement("line", {
+        x1: plot.left,
+        y1: plot.top,
+        x2: plot.left,
+        y2: plot.bottom,
+        stroke: "#718278",
+        "stroke-width": 1.5,
+      });
+      addSvgElement("line", {
+        x1: plot.left,
+        y1: plot.bottom,
+        x2: width - plot.right,
+        y2: plot.bottom,
+        stroke: "#718278",
+        "stroke-width": 1.5,
+      });
+      const yAxisLabelX = 20;
+      const yAxisLabelY = plot.top + plotHeight / 2;
+      addSvgText(yAxisLabelX, yAxisLabelY, "Price (INR)", {
+        "text-anchor": "middle",
+        transform: `rotate(-90 ${yAxisLabelX} ${yAxisLabelY})`,
+        "font-size": 13,
+        "font-weight": 600,
+      });
+      addSvgText(plot.left + plotWidth / 2, height - 7, "Date", {
+        "text-anchor": "middle",
+        "font-size": 13,
+        "font-weight": 600,
+      });
+
+      const legend = element("div", undefined, "chart-legend");
+      series.forEach(({listing, points}) => {
+        const color = palette[listing.marketplace] || "#475569";
+        const coords = points.map(point => {
+          const x = plot.left + (point.time - minTime) / timeSpan * plotWidth;
+          const y = plot.bottom - (point.price - minPrice) / priceSpan * plotHeight;
+          return `${x},${y}`;
+        });
+        if (points.length > 1) {
+          const attributes = {
+            points: coords.join(" "),
+            fill: "none",
+            stroke: color,
+            "stroke-width": 3,
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round",
+          };
+          if (listing.match_status !== "accepted") attributes["stroke-dasharray"] = "6 5";
+          addSvgElement("polyline", attributes);
+        }
+        points.forEach((point, index) => {
+          const [cx, cy] = coords[index].split(",");
+          const circle = addSvgElement("circle", {cx, cy, r: 4, fill: color});
+          const tooltip = document.createElementNS(svg.namespaceURI, "title");
+          tooltip.textContent = `${listing.marketplace}: ${currencyFormat(point.price, listing.currency)} on ${new Date(point.time).toLocaleString()}`;
+          circle.appendChild(tooltip);
+        });
+        const item = element("span", undefined, "legend-item");
+        const dot = element("span", undefined, "legend-color");
+        dot.style.backgroundColor = color;
+        const label = listing.match_status === "accepted"
+          ? listing.marketplace
+          : `${listing.marketplace} (${listing.match_status})`;
+        item.append(dot, document.createTextNode(label));
+        legend.appendChild(item);
+      });
+      container.appendChild(element(
+        "p",
+        "Dates run along the bottom; price in rupees is shown on the left. Lines connect recorded observations only—no values are interpolated. Dashed lines are unconfirmed matches.",
+        "small",
+      ));
+      container.append(svg, legend);
+      container.appendChild(element("p", `Lowest shown ${currencyFormat(lowest)} · Highest shown ${currencyFormat(highest)}`, "small"));
+    }
+
+    function renderListing(listing) {
+      const section = element("section", undefined, "listing");
+      const details = element("div", undefined, "listing-title");
+      const name = element("strong", listing.marketplace);
+      const link = element("a", compactProductUrl(listing.product_url));
+      link.href = listing.product_url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.setAttribute("aria-label", `Open ${listing.marketplace} product: ${listing.title}`);
+      details.append(name, document.createElement("br"), link);
+
+      const price = element("div", currencyFormat(listing.current_price, listing.currency));
+      const availability = listing.availability === "check_failed"
+        ? "Automatic check failed; marketplace metadata may be unavailable"
+        : `Status: ${listing.availability}`;
+      price.appendChild(element("div", availability, "small"));
+      const sourceLabels = {
+        google_shopping: "Google Shopping API",
+        amazon_browser: "Amazon page (browser-rendered)",
+        browser_capture: "User-captured browser page",
+        retailer_page: "Product page",
+        manual: "Manual observation",
+      };
+      price.appendChild(element("div", `Price source: ${sourceLabels[listing.price_source] || "Not recorded"}`, "small"));
+      if (listing.last_checked_at) {
+        price.appendChild(element("div", `Checked ${new Date(listing.last_checked_at).toLocaleString()}`, "small"));
+      }
+      const historyButton = element("button", "Previous prices", "secondary history-toggle");
+      historyButton.type = "button";
+      historyButton.setAttribute("aria-expanded", "false");
+      const historyPanel = element("div", undefined, "listing-history");
+      historyPanel.id = `listing-history-${listing.id}`;
+      historyPanel.setAttribute("role", "region");
+      historyPanel.setAttribute("aria-label", `${listing.marketplace} previous prices`);
+      historyPanel.hidden = true;
+      historyButton.setAttribute("aria-controls", historyPanel.id);
+      let historyLoaded = false;
+      historyButton.addEventListener("click", async () => {
+        const expanded = historyButton.getAttribute("aria-expanded") === "true";
+        historyButton.setAttribute("aria-expanded", String(!expanded));
+        historyPanel.hidden = expanded;
+        historyButton.textContent = expanded ? "Previous prices" : "Hide previous prices";
+        if (expanded || historyLoaded) return;
+        historyButton.disabled = true;
+        historyPanel.replaceChildren(element("p", "Loading previous prices…", "small"));
+        try {
+          const history = await request(`/api/listings/${listing.id}/history`);
+          const points = history.filter(point => point.price !== null).reverse();
+          if (!points.length) {
+            historyPanel.replaceChildren(element("p", "No price history recorded yet.", "small"));
+          } else {
+            const list = element("ol", undefined, "previous-price-list");
+            points.forEach(point => {
+              list.appendChild(element(
+                "li",
+                `${currencyFormat(point.price, point.currency)} · ${new Date(point.checked_at).toLocaleString()}`,
+                "small",
+              ));
+            });
+            historyPanel.replaceChildren(list);
+          }
+          historyLoaded = true;
+        } catch (error) {
+          historyPanel.replaceChildren(element("p", `Could not load previous prices: ${error.message}`, "small"));
+        } finally {
+          historyButton.disabled = false;
+        }
+      });
+      price.appendChild(historyButton);
+      const badge = element("span", listing.match_status, `badge${listing.match_status === "pending" ? " pending" : ""}`);
+      const actions = element("div", undefined, "listing-actions");
+      const decisionActions = element("div", undefined, "listing-action-group");
+      const managementActions = element("div", undefined, "listing-action-group");
+      const refresh = element("button", "Refresh");
+      refresh.type = "button";
+      refresh.className = "secondary";
+      refresh.addEventListener("click", async () => {
+        refresh.disabled = true;
+        try {
+          await request(`/api/listings/${listing.id}/refresh`, {method: "POST"});
+          await loadTrackers();
+          await loadAlerts();
+        } catch (error) {
+          showMessage(error.message);
+        } finally {
+          refresh.disabled = false;
+        }
+      });
+      managementActions.appendChild(refresh);
+      const remove = element("button", "Delete link", "danger");
+      remove.type = "button";
+      remove.addEventListener("click", async () => {
+        if (!window.confirm(`Delete this ${listing.marketplace} link and its price history?`)) return;
+        remove.disabled = true;
+        try {
+          await request(`/api/listings/${listing.id}`, {method: "DELETE"});
+          showMessage(`${listing.marketplace} link deleted.`);
+          await loadTrackers();
+          await loadAlerts();
+        } catch (error) {
+          showMessage(error.message);
+        } finally {
+          remove.disabled = false;
+        }
+      });
+      managementActions.appendChild(remove);
+      if (!listing.is_source && listing.match_status === "pending") {
+        for (const [label, accept] of [["Confirm match", true], ["Reject", false]]) {
+          const button = element("button", label, accept ? "" : "danger");
+          button.type = "button";
+          button.addEventListener("click", async () => {
+            try {
+              await request(`/api/listings/${listing.id}/decision`, {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({accept}),
+              });
+              await loadTrackers();
+              await loadAlerts();
+            } catch (error) {
+              showMessage(error.message);
+            }
+          });
+          decisionActions.appendChild(button);
+        }
+      }
+      actions.append(decisionActions, managementActions);
+      if (!decisionActions.childElementCount) actions.classList.add("listing-actions-single");
+      section.append(details, price, badge, actions, historyPanel);
+      return section;
+    }
+
+    function showMessage(message) {
+      document.getElementById("message").textContent = message;
+    }
+
+    function setAuthMode(mode) {
+      const registering = mode === "register";
+      document.getElementById("auth-heading").textContent = registering ? "Create your account" : "Log in";
+      document.getElementById("auth-submit").textContent = registering ? "Create account" : "Log in";
+      document.getElementById("auth-toggle").textContent = registering ? "Back to log in" : "Create an account";
+      const password = document.getElementById("auth-password");
+      password.autocomplete = registering ? "new-password" : "current-password";
+      password.minLength = registering ? 8 : 1;
+      if (registering) {
+        password.pattern = "(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9\\s]).{8,128}";
+      } else {
+        password.removeAttribute("pattern");
+      }
+      password.title = registering
+        ? "Use at least 8 characters with uppercase and lowercase letters, a number, and a special character."
+        : "";
+      document.getElementById("auth-password-help").hidden = !registering;
+      document.getElementById("auth-form").dataset.mode = mode;
+    }
+
+    async function loadAccount() {
+      const account = await request("/api/me");
+      document.getElementById("auth-card").hidden = true;
+      document.getElementById("dashboard").hidden = false;
+      document.getElementById("logout").hidden = false;
+      document.getElementById("account-email").textContent = account.email;
+      const preference = account.notification_preference;
+      const channel = document.getElementById("notification-channel");
+      const contact = document.getElementById("notification-contact");
+      if (preference) {
+        channel.value = preference.channel;
+        contact.value = preference.contact;
+      } else {
+        channel.value = "email";
+        contact.value = account.email;
+      }
+      updateContactPlaceholder();
+      await Promise.all([loadTrackers(), loadAlerts(), loadPriceProviderStatus()]);
+    }
+
+    async function loadPriceProviderStatus() {
+      const status = document.getElementById("price-provider-status");
+      try {
+        const provider = await request("/api/pricing/status");
+        status.textContent = provider.message;
+      } catch (error) {
+        status.textContent = `Could not load price-provider status: ${error.message}`;
+      }
+    }
+
+    function updateContactPlaceholder() {
+      const channel = document.getElementById("notification-channel").value;
+      const destinations = {
+        email: {
+          label: "Email address (required)",
+          placeholder: "Email address for price alerts",
+          help: "Price alerts will be sent to this email address.",
+          type: "email",
+          autocomplete: "email",
+        },
+        telegram: {
+          label: "Telegram chat ID (required)",
+          placeholder: "Numeric Telegram chat ID",
+          help: "Telegram uses a chat ID, not your phone number. Start the configured bot before saving.",
+          type: "text",
+          autocomplete: "off",
+          pattern: "-?[0-9]{5,20}",
+          title: "Enter the numeric Telegram chat ID.",
+        },
+        whatsapp: {
+          label: "WhatsApp phone number (required)",
+          placeholder: "e.g. +919876543210",
+          help: "Enter the WhatsApp number with its country code, such as +919876543210.",
+          type: "tel",
+          autocomplete: "tel",
+          pattern: "\\+[1-9][0-9]{7,14}",
+          title: "Enter a WhatsApp number with country code, such as +919876543210.",
+        },
+      };
+      const destination = destinations[channel];
+      const contact = document.getElementById("notification-contact");
+      document.getElementById("notification-contact-label").textContent = destination.label;
+      document.getElementById("notification-contact-help").textContent = destination.help;
+      contact.type = destination.type;
+      contact.autocomplete = destination.autocomplete;
+      contact.placeholder = destination.placeholder;
+      contact.title = destination.title || "";
+      if (destination.pattern) {
+        contact.pattern = destination.pattern;
+      } else {
+        contact.removeAttribute("pattern");
+      }
+    }
+
+    async function loadAlerts() {
+      const status = document.getElementById("notification-status");
+      const root = document.getElementById("alerts");
+      try {
+        const configuration = await request("/api/notifications/status");
+        status.textContent = configuration.message;
+        const alerts = await request("/api/alerts");
+        root.replaceChildren();
+        if (!alerts.length) {
+          root.appendChild(element("p", "No price-drop alerts yet.", "small"));
+          return;
+        }
+        alerts.forEach(alert => {
+          const row = element("article", undefined, "alert-row");
+          row.appendChild(element("strong", alert.title));
+          row.appendChild(element("p", alert.message, "small"));
+          row.appendChild(element("p", `Delivery: ${alert.status}${alert.error ? ` — ${alert.error}` : ""}`, "small"));
+          if (alert.status !== "sent") {
+            const retry = element("button", "Retry notification", "secondary");
+            retry.type = "button";
+            retry.addEventListener("click", async () => {
+              retry.disabled = true;
+              try {
+                await request(`/api/alerts/${alert.id}/retry`, {method: "POST"});
+                await loadAlerts();
+              } catch (error) {
+                showMessage(error.message);
+              } finally {
+                retry.disabled = false;
+              }
+            });
+            row.appendChild(retry);
+          }
+          root.appendChild(row);
+        });
+      } catch (error) {
+        status.textContent = `Could not load notification status: ${error.message}`;
+      }
+    }
+
+    async function deleteTrackedProduct(row, button) {
+      if (!window.confirm(`Delete "${row.name}" and all its marketplace links, prices, and alerts?`)) return;
+      button.disabled = true;
+      try {
+        await request(`/api/tracked-products/${row.id}`, {method: "DELETE"});
+        const url = new URL(window.location.href);
+        if (url.searchParams.get("product") === String(row.id)) {
+          url.searchParams.delete("product");
+          window.history.pushState({}, "", url);
+        }
+        showMessage("Product and all marketplace links deleted.");
+        await loadTrackers();
+        await loadAlerts();
+      } catch (error) {
+        showMessage(error.message);
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    function renderProductCards(root, rows) {
+      root.replaceChildren();
+      if (!rows.length) {
+        root.appendChild(element("p", "No tracked products yet."));
+        return;
+      }
+      for (const row of rows) {
+        const card = element("article", undefined, "product-summary-card");
+        const open = element("button", undefined, "product-summary-button");
+        open.type = "button";
+        open.appendChild(productImageFrame(row.image_url, row.name));
+        const copy = element("div", undefined, "product-summary-copy");
+        copy.appendChild(element("strong", row.name, "product-summary-name"));
+        open.appendChild(copy);
+        open.addEventListener("click", () => navigateToProduct(row.id));
+        const remove = element("button", "Delete", "danger");
+        remove.type = "button";
+        remove.addEventListener("click", () => deleteTrackedProduct(row, remove));
+        card.append(open, remove);
+        root.appendChild(card);
+      }
+    }
+
+    function renderBrowserCapture(rows) {
+      const card = document.getElementById("browser-capture-card");
+      const form = document.getElementById("browser-capture-form");
+      if (!pendingBrowserCapture) {
+        card.hidden = true;
+        return;
+      }
+      card.hidden = false;
+      document.getElementById("browser-capture-message").textContent = "";
+      const summary = document.getElementById("browser-capture-summary");
+      const selector = document.getElementById("browser-capture-product");
+      if (pendingBrowserCapture.error) {
+        summary.textContent = pendingBrowserCapture.error;
+        form.hidden = true;
+        return;
+      }
+      form.hidden = false;
+      summary.textContent =
+        `${pendingBrowserCapture.title} · ${currencyFormat(pendingBrowserCapture.price)} · ${pendingBrowserCapture.url}`;
+      selector.replaceChildren(new Option("Choose a product…", ""));
+      rows.forEach(row => {
+        const option = new Option(`${row.name} (#${row.id})`, String(row.id));
+        selector.appendChild(option);
+      });
+      selector.disabled = rows.length === 0;
+      form.querySelector("button[type=submit]").disabled = rows.length === 0;
+      if (!rows.length) {
+        document.getElementById("browser-capture-message").textContent =
+          "Track a product first, then capture its matching store page.";
+      }
+    }
+
+    async function renderProductDetail(row) {
+      const listView = document.getElementById("tracking-list-card");
+      const detailView = document.getElementById("product-detail");
+      const content = document.getElementById("product-detail-content");
+      listView.hidden = true;
+      detailView.hidden = false;
+      document.getElementById("product-detail-title").textContent = row.name;
+      document.getElementById("product-detail-image").replaceChildren(productImageFrame(row.image_url, row.name));
+      const metadata = [row.brand, row.model, row.category].filter(Boolean).join(" · ");
+      const best = lowestListing(row);
+      const summaryParts = [];
+      if (metadata) summaryParts.push(metadata);
+      if (best) summaryParts.push(`Lowest accepted price: ${currencyFormat(best.current_price, best.currency)} at ${best.marketplace}`);
+      if (row.target_price != null) summaryParts.push(`Your target: ${currencyFormat(row.target_price)}`);
+      summaryParts.push(`Checked every ${row.tracking_interval_hours} hours`);
+      document.getElementById("product-detail-summary").textContent = summaryParts.join(" · ");
+      const deleteButton = document.getElementById("delete-product");
+      deleteButton.onclick = () => deleteTrackedProduct(row, deleteButton);
+      content.replaceChildren();
+
+      const searchHeading = element("h3", "Find this product at other trusted stores");
+      content.appendChild(searchHeading);
+      content.appendChild(element(
+        "p",
+        "Paste the product URL. Candidates need your confirmation before tracking; conflicting brand, model, or specifications are not added.",
+        "small",
+      ));
+      const searches = element("div", undefined, "searches");
+      try {
+        const links = await request(`/api/tracked-products/${row.id}/search-links`);
+        links.forEach(item => {
+          const anchor = element("a", item.marketplace);
+          anchor.href = item.search_url;
+          anchor.target = "_blank";
+          anchor.rel = "noopener noreferrer";
+          searches.appendChild(anchor);
+        });
+      } catch (error) {
+        searches.appendChild(element("span", error.message, "small"));
+      }
+      content.appendChild(searches);
+
+      const addForm = element("form", undefined, "candidate-form");
+      const candidateUrl = document.createElement("input");
+      candidateUrl.type = "url";
+      candidateUrl.placeholder = "Paste a product URL from a supported store or official brand site";
+      candidateUrl.required = true;
+      const addButton = element("button", "Compare listing");
+      addButton.type = "submit";
+      addForm.append(candidateUrl, addButton);
+      addForm.addEventListener("submit", async event => {
+        event.preventDefault();
+        addButton.disabled = true;
+        try {
+          const result = await request(`/api/tracked-products/${row.id}/listings`, {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({url: candidateUrl.value}),
+          });
+          showMessage(`${result.message} Confirm it to start tracking.`);
+          await loadTrackers();
+          await loadAlerts();
+        } catch (error) {
+          showMessage(error.message);
+        } finally {
+          addButton.disabled = false;
+        }
+      });
+      content.appendChild(addForm);
+
+      const pricesHeading = element("h3", "Prices by platform");
+      content.appendChild(pricesHeading);
+      const sortedListings = [...row.listings].sort((left, right) => {
+        if (left.current_price == null) return 1;
+        if (right.current_price == null) return -1;
+        return Number(left.current_price) - Number(right.current_price);
+      });
+      for (const listing of sortedListings) {
+        content.appendChild(renderListing(listing));
+      }
+
+      const graphDetails = element("details", undefined, "product-chart");
+      graphDetails.appendChild(element("summary", "Show price trend graph for all platforms"));
+      const chart = element("div", undefined, "history");
+      graphDetails.appendChild(chart);
+      graphDetails.addEventListener("toggle", async () => {
+        if (!graphDetails.open || graphDetails.dataset.rendered === "true" || graphDetails.dataset.loading === "true") return;
+        graphDetails.dataset.loading = "true";
+        chart.replaceChildren(element("p", "Loading price history…", "small"));
+        try {
+          const historyPairs = await Promise.all(row.listings.map(async listing => [
+            listing.id,
+            await request(`/api/listings/${listing.id}/history`),
+          ]));
+          const historyByListing = Object.fromEntries(historyPairs);
+          chart.replaceChildren();
+          drawComparison(chart, row.listings, historyByListing);
+          graphDetails.dataset.rendered = "true";
+        } catch (error) {
+          chart.replaceChildren(element("p", `Could not load price history: ${error.message}`, "small"));
+        } finally {
+          delete graphDetails.dataset.loading;
+        }
+      });
+      content.appendChild(graphDetails);
+    }
+
+    async function navigateToProduct(productId) {
+      const url = new URL(window.location.href);
+      url.searchParams.set("product", String(productId));
+      window.history.pushState({productId}, "", url);
+      await loadTrackers();
+    }
+
+    async function navigateToProductList() {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("product");
+      window.history.pushState({}, "", url);
+      await loadTrackers();
+    }
+
+    async function loadTrackers() {
+      const root = document.getElementById("trackers");
+      const listView = document.getElementById("tracking-list-card");
+      const detailView = document.getElementById("product-detail");
+      try {
+        const rows = await request("/api/tracked-products");
+        renderBrowserCapture(rows);
+        const requestedId = Number(new URLSearchParams(window.location.search).get("product"));
+        const selected = rows.find(row => row.id === requestedId);
+        if (selected) {
+          await renderProductDetail(selected);
+          return;
+        }
+        if (new URLSearchParams(window.location.search).has("product")) {
+          const url = new URL(window.location.href);
+          url.searchParams.delete("product");
+          window.history.replaceState({}, "", url);
+        }
+        detailView.hidden = true;
+        listView.hidden = false;
+        renderProductCards(root, rows);
+      } catch (error) {
+        root.replaceChildren(element("p", `Could not load tracked products: ${error.message}`));
+      }
+    }
+
+    document.getElementById("auth-toggle").addEventListener("click", () => {
+      const form = document.getElementById("auth-form");
+      setAuthMode(form.dataset.mode === "register" ? "login" : "register");
+      document.getElementById("auth-message").textContent = "";
+    });
+
+    document.getElementById("auth-form").addEventListener("submit", async event => {
+      event.preventDefault();
+      const form = event.target;
+      const mode = form.dataset.mode || "login";
+      const button = document.getElementById("auth-submit");
+      button.disabled = true;
+      document.getElementById("auth-message").textContent = "";
+      try {
+        await request(`/api/auth/${mode}`, {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({
+            email: document.getElementById("auth-email").value,
+            password: document.getElementById("auth-password").value,
+          }),
+        });
+        form.reset();
+        await loadAccount();
+      } catch (error) {
+        document.getElementById("auth-message").textContent = error.message;
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    document.getElementById("logout").addEventListener("click", async () => {
+      try {
+        await request("/api/auth/logout", {method: "POST"});
+      } finally {
+        document.getElementById("dashboard").hidden = true;
+        document.getElementById("logout").hidden = true;
+        document.getElementById("auth-card").hidden = false;
+        setAuthMode("login");
+      }
+    });
+
+    document.getElementById("product-back").addEventListener("click", navigateToProductList);
+    document.getElementById("browser-capture-dismiss").addEventListener("click", () => {
+      pendingBrowserCapture = null;
+      document.getElementById("browser-capture-card").hidden = true;
+    });
+    document.getElementById("browser-capture-form").addEventListener("submit", async event => {
+      event.preventDefault();
+      const button = event.submitter;
+      button.disabled = true;
+      const trackedId = document.getElementById("browser-capture-product").value;
+      try {
+        const result = await request(`/api/tracked-products/${trackedId}/listings/captured`, {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify(pendingBrowserCapture),
+        });
+        pendingBrowserCapture = null;
+        document.getElementById("browser-capture-card").hidden = true;
+        showMessage(`${result.message} Confirm it to start tracking.`);
+        await navigateToProduct(Number(trackedId));
+        await loadAlerts();
+      } catch (error) {
+        document.getElementById("browser-capture-message").textContent = error.message;
+      } finally {
+        button.disabled = false;
+      }
+    });
+    window.addEventListener("popstate", () => {
+      if (!document.getElementById("dashboard").hidden) loadTrackers();
+    });
+
+    document.getElementById("notification-channel").addEventListener("change", updateContactPlaceholder);
+
+    document.getElementById("preference-form").addEventListener("submit", async event => {
+      event.preventDefault();
+      const button = event.submitter;
+      button.disabled = true;
+      try {
+        const result = await request("/api/me/notification-preference", {
+          method: "PUT",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({
+            channel: document.getElementById("notification-channel").value,
+            contact: document.getElementById("notification-contact").value.trim(),
+          }),
+        });
+        document.getElementById("account-message").textContent =
+          `Saved ${result.channel} notification preference. Provider ${result.provider_configured ? "is configured" : "still needs server credentials"}.`;
+        await loadAlerts();
+      } catch (error) {
+        document.getElementById("account-message").textContent = error.message;
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    document.getElementById("track-form").addEventListener("submit", async event => {
+      event.preventDefault();
+      const button = event.submitter;
+      button.disabled = true;
+      showMessage("Reading product metadata…");
+      const payload = {
+        url: document.getElementById("url").value,
+        target_price: document.getElementById("target").value || null,
+      };
+      try {
+        const result = await request("/api/tracked-products", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify(payload),
+        });
+        showMessage(result.message);
+        event.target.reset();
+        await navigateToProduct(result.id);
+        await loadAlerts();
+      } catch (error) {
+        showMessage(error.message);
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    setAuthMode("login");
+    loadAccount().catch(error => {
+      if (error.status !== 401) {
+        document.getElementById("auth-message").textContent = error.message;
+      }
+    });
+  </script>
+</body>
+</html>

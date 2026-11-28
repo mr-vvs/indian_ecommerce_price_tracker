@@ -1,0 +1,11 @@
+fastapi
+uvicorn[standard]
+sqlalchemy
+pydantic
+httpx
+beautifulsoup4
+rapidfuzz
+python-dotenv
+email-validator
+playwright
+psycopg[binary]>=3.2,<4

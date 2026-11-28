@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Indian E-commerce Price Tracker Capture",
+  "version": "1.1.0",
+  "description": "Capture visible product details from a Meesho or Myntra page you opened.",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Capture product page"
+  }
+}

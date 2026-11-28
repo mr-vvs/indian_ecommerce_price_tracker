@@ -1,0 +1,12 @@
+.git
+.venv
+venv
+node_modules
+__pycache__
+*.py[cod]
+*.log
+.env
+backend/.env
+price_tracker.db*
+backend/price_tracker.db*
+*.zip

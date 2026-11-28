@@ -1,0 +1,5 @@
+backend/.env
+price_tracker.db
+backend/price_tracker.db
+__pycache__/
+*.py[cod]
